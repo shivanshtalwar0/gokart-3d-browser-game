@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="3D browser go-kart racing game">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1e">
+  <title>GoKart 3D</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#game-stage" class="skip-link">Skip to game</a>
+
+  <main id="app">
+    <section id="game-stage" aria-label="Race course" tabindex="-1">
+      <canvas id="game-canvas" aria-label="3D go-kart race view" tabindex="0">
+        Your browser does not support WebGL. Please use a modern browser to play GoKart 3D.
+      </canvas>
+      <p id="webgl-fallback" hidden>Your browser does not support WebGL. Please use a modern browser to play GoKart 3D.</p>
+
+      <div id="race-status">
+        <span id="phase-value" class="hud-label">READY</span>
+        <ul class="hud-details">
+          <li>Lap <span id="lap-value">1</span> / <span>3</span></li>
+          <li>Position <span id="position-value">1</span> / <span>6</span></li>
+          <li><span id="speed-value">0</span> km/h</li>
+          <li><span id="time-value">0:00.000</span></li>
+          <li>Best <span id="best-value">--:--.---</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div id="start-screen" role="dialog" aria-label="Start screen">
+      <h1>GoKart 3D</h1>
+      <p id="control-hint" class="control-hint">Arrows / WASD steer, Space / Up / W accelerate, Down / S brake, P / Escape pause, R restart</p>
+      <button id="start-button" type="button">Start Race</button>
+    </div>
+
+    <div id="result-panel" role="dialog" aria-label="Race result" hidden>
+      <h2 id="result-title"></h2>
+      <p id="result-detail"></p>
+      <button id="restart-button" type="button">Race Again</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="pause-button" type="button" disabled aria-pressed="false">Pause</button>
+      <button id="sound-button" type="button" aria-pressed="false" aria-label="Unmute sound">
+        <span id="sound-icon" aria-hidden="true">🔇</span>
+      </button>
+    </div>
+
+    <div id="touch-controls" aria-label="Touch controls">
+      <div class="touch-row">
+        <button id="touch-left" type="button" data-control="left" aria-pressed="false" aria-label="Steer left">
+          <span aria-hidden="true">◀</span>
+        </button>
+        <button id="touch-right" type="button" data-control="right" aria-pressed="false" aria-label="Steer right">
+          <span aria-hidden="true">▶</span>
+        </button>
+      </div>
+      <div class="touch-row">
+        <button id="touch-accelerate" type="button" data-control="accelerate" aria-pressed="false" aria-label="Accelerate">
+          <span aria-hidden="true">▲</span>
+        </button>
+        <button id="touch-brake" type="button" data-control="brake" aria-pressed="false" aria-label="Brake">
+          <span aria-hidden="true">▼</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.mjs"></script>
+</body>
+</html>

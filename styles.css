@@ -1,0 +1,672 @@
+/* === Reset & Base === */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overflow-x: hidden;
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #0a0f1e;
+  color: #e0e0e0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === Skip Link === */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  z-index: 1000;
+  padding: 8px 16px;
+  background: #f0a020;
+  color: #0a0f1e;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 4px 0;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* === App Shell === */
+#app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* === Game Stage === */
+#game-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #0d1528;
+}
+
+#webgl-fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 15, 30, 0.95);
+  border: 2px solid #f0a020;
+  border-radius: 12px;
+  padding: 24px 32px;
+  max-width: calc(100% - 48px);
+  text-align: center;
+  color: #f0a020;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* === HUD === */
+#race-status {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  text-align: center;
+  background: rgba(10, 15, 30, 0.85);
+  border: 1px solid rgba(240, 160, 32, 0.3);
+  border-radius: 8px;
+  padding: 8px 20px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  min-width: 260px;
+}
+
+.hud-label {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #f0a020;
+  text-transform: uppercase;
+}
+
+.hud-details {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: #8ec8f0;
+}
+
+.hud-details span {
+  color: #e0e0e0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* === Start & Result Panels === */
+#start-screen,
+#result-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(10, 15, 30, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(240, 160, 32, 0.25);
+  border-radius: 12px;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: calc(100vw - 32px);
+  padding: 40px 32px;
+  text-align: center;
+}
+
+#start-screen h1,
+#result-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #f0a020;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+#start-screen .control-hint {
+  font-size: 0.85rem;
+  color: #8ec8f0;
+  line-height: 1.5;
+  max-width: 280px;
+}
+
+#result-detail {
+  font-size: 1rem;
+  color: #c0d0e0;
+  line-height: 1.5;
+  max-width: 280px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+#start-screen button,
+#result-panel button,
+#restart-button {
+  padding: 12px 36px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0a0f1e;
+  background: #f0a020;
+  border: 2px solid #f0a020;
+  border-radius: 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: none;
+}
+
+@media (hover: hover) {
+  #start-screen button:hover,
+  #result-panel button:hover,
+  #restart-button:hover {
+    background: #ffb840;
+    border-color: #ffb840;
+  }
+}
+
+#start-screen button:active,
+#result-panel button:active,
+#restart-button:active {
+  background: #c88018;
+  border-color: #c88018;
+}
+
+#start-screen button:focus-visible,
+#result-panel button:focus-visible,
+#restart-button:focus-visible {
+  outline: 3px solid #8ec8f0;
+  outline-offset: 2px;
+}
+
+/* === Top Actions === */
+.top-actions {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+}
+
+#pause-button,
+#sound-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e0e0e0;
+  background: rgba(10, 15, 30, 0.8);
+  border: 1px solid rgba(240, 160, 32, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: none;
+}
+
+#pause-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  #pause-button:not(:disabled):hover,
+  #sound-button:hover {
+    border-color: #f0a020;
+  }
+}
+
+#pause-button:not(:disabled):active,
+#sound-button:active {
+  background: rgba(240, 160, 32, 0.2);
+}
+
+#pause-button:focus-visible,
+#sound-button:focus-visible {
+  outline: 3px solid #8ec8f0;
+  outline-offset: 2px;
+}
+
+#sound-button[aria-pressed="true"] {
+  color: #f0a020;
+  border-color: #f0a020;
+}
+
+/* === Touch Controls === */
+#touch-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  touch-action: none;
+}
+
+.touch-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#touch-left,
+#touch-right,
+#touch-accelerate,
+#touch-brake {
+  min-width: 56px;
+  min-height: 56px;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #e0e0e0;
+  background: rgba(10, 15, 30, 0.75);
+  border: 2px solid rgba(240, 160, 32, 0.4);
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: none;
+  touch-action: none;
+}
+
+#touch-left,
+#touch-right {
+  flex: 1;
+  max-width: 120px;
+}
+
+#touch-accelerate,
+#touch-brake {
+  flex: 1;
+  max-width: 120px;
+}
+
+#touch-controls button:active {
+  background: rgba(240, 160, 32, 0.3);
+  border-color: #f0a020;
+}
+
+#touch-controls button[aria-pressed="true"] {
+  background: rgba(240, 160, 32, 0.35);
+  border-color: #f0a020;
+  color: #f0a020;
+}
+
+#touch-controls button:focus-visible {
+  outline: 3px solid #8ec8f0;
+  outline-offset: 2px;
+}
+
+#touch-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  touch-action: none;
+}
+
+/* === Hidden / Revealed State === */
+#start-screen[hidden],
+#result-panel[hidden],
+#webgl-fallback[hidden] {
+  display: none;
+}
+
+/* === sr-only === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* === Reduced Motion === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* === Prefers Contrast === */
+@media (prefers-contrast: more) {
+  #race-status {
+    background: #0a0f1e;
+    border-color: #f0a020;
+  }
+
+  .hud-label {
+    color: #ffb840;
+  }
+
+  .hud-details {
+    color: #a0d8ff;
+  }
+
+  .hud-details span {
+    color: #ffffff;
+  }
+
+  #start-screen,
+  #result-panel {
+    background: #0a0f1e;
+    border-color: #f0a020;
+  }
+
+  #start-screen button,
+  #result-panel button,
+  #restart-button {
+    background: #f0a020;
+    color: #0a0f1e;
+    border-color: #f0a020;
+  }
+
+  #touch-controls button {
+    border-color: #f0a020;
+  }
+}
+
+/* === Forced Colors === */
+@media (forced-colors: active) {
+  #race-status,
+  #start-screen,
+  #result-panel {
+    border: 2px solid ButtonText;
+  }
+
+  #start-screen button,
+  #result-panel button,
+  #restart-button {
+    border: 2px solid ButtonText;
+    forced-color-adjust: none;
+  }
+
+  #touch-controls button {
+    border: 2px solid ButtonText;
+  }
+
+  .skip-link:focus,
+  *:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* === Fine Pointer (Desktop) === */
+@media (pointer: fine) {
+  #touch-controls {
+    display: none;
+  }
+
+  .control-hint {
+    display: block;
+  }
+}
+
+/* === Coarse Pointer (Touch) === */
+@media (pointer: coarse) {
+  .control-hint {
+    display: none;
+  }
+
+  #start-screen h1 {
+    font-size: 1.6rem;
+  }
+
+  #start-screen {
+    padding: 32px 24px;
+  }
+
+  #start-screen button,
+  #result-panel button,
+  #restart-button {
+    padding: 14px 40px;
+    font-size: 1.1rem;
+    min-height: 56px;
+  }
+
+  #pause-button,
+  #sound-button {
+    min-width: 56px;
+    min-height: 56px;
+  }
+}
+
+/* === Desktop Layout (>= 1024px) === */
+@media (min-width: 1024px) {
+  #race-status {
+    left: 16px;
+    top: max(16px, env(safe-area-inset-top));
+    transform: none;
+    text-align: left;
+    max-width: 320px;
+  }
+
+  .hud-details {
+    justify-content: flex-start;
+  }
+
+  .top-actions {
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+  }
+}
+
+/* === Small Mobile (390x844 viewport) === */
+@media (max-width: 480px) and (max-height: 900px) {
+  #race-status {
+    left: max(8px, env(safe-area-inset-left));
+    right: calc(max(8px, env(safe-area-inset-right)) + 124px);
+    transform: none;
+    min-width: 0;
+    padding: 6px 12px;
+  }
+
+  .hud-label {
+    font-size: 0.95rem;
+  }
+
+  .hud-details {
+    font-size: 0.78rem;
+    gap: 4px 10px;
+  }
+
+  #touch-controls {
+    padding: 8px 10px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+
+  .touch-row {
+    gap: 4px;
+  }
+
+  #touch-left,
+  #touch-right,
+  #touch-accelerate,
+  #touch-brake {
+    min-width: 56px;
+    min-height: 56px;
+    width: 64px;
+    height: 64px;
+    font-size: 1.3rem;
+  }
+
+  #start-screen,
+  #result-panel {
+    margin: 12px auto;
+    padding: 28px 20px;
+    max-width: calc(100vw - 24px);
+  }
+
+  #start-screen h1,
+  #result-title {
+    font-size: 1.5rem;
+  }
+
+  #start-screen .control-hint,
+  #result-detail {
+    max-width: 240px;
+    font-size: 0.8rem;
+  }
+
+  #start-screen button,
+  #result-panel button,
+  #restart-button {
+    padding: 12px 28px;
+    font-size: 0.95rem;
+    min-height: 56px;
+  }
+
+  .top-actions {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+
+  #pause-button,
+  #sound-button {
+    width: 56px;
+    flex: 0 0 56px;
+    min-width: 56px;
+    min-height: 56px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+/* === Wide Desktop (1440x900) === */
+@media (min-width: 1280px) and (min-height: 800px) {
+  #race-status {
+    max-width: 360px;
+    padding: 12px 24px;
+  }
+
+  .hud-label {
+    font-size: 1.25rem;
+  }
+
+  .hud-details {
+    font-size: 0.95rem;
+    gap: 10px 20px;
+  }
+
+  #start-screen h1,
+  #result-title {
+    font-size: 2.5rem;
+  }
+
+  #start-screen .control-hint {
+    max-width: 340px;
+    font-size: 0.95rem;
+  }
+
+  #pause-button,
+  #sound-button {
+    min-width: 48px;
+    min-height: 48px;
+    font-size: 0.95rem;
+  }
+}
+
+/* === Runtime Phase States === */
+
+#game-canvas:focus-visible {
+  outline: 3px solid #8ec8f0;
+  outline-offset: -3px;
+}
+
+body[data-phase="countdown"] #phase-value {
+  color: #ff8844;
+}
+
+body[data-phase="racing"] #phase-value {
+  color: #44ff44;
+}
+
+body[data-phase="paused"] #phase-value {
+  color: #ffcc44;
+}
+
+body:not([data-phase="racing"]) #touch-controls {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+body[data-phase="paused"] #game-canvas {
+  filter: brightness(0.7) blur(2px);
+}
+
+body[data-reduced-motion="true"] *,
+body[data-reduced-motion="true"] *::before,
+body[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+#sound-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
